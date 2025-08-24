@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Essential Account - Gestão de Faturas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      height: 60px;
+      background-color: #3377c0;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .navbar .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar .left img {
+      height: 40px;
+    }
+    .navbar .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar .right img {
+      height: 40px;
+      border-radius: 50%;
+    }
+
+    /* Layout principal */
+    .container {
+      display: flex;
+      flex: 1;
+    }
+
+    /* Sidebar replicada */
+    .sidebar {
+      background-color: #3377c0;
+      color: white;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+    .sidebar.expanded {
+      width: 200px;
+    }
+    .sidebar.collapsed {
+      width: 60px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 10px;
+    }
+    .sidebar li {
+      display: flex;
+      align-items: center;
+      padding: 12px 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .sidebar li:hover {
+      background-color: #285f9c;
+    }
+    .sidebar i {
+      width: 24px;
+      font-size: 18px;
+      text-align: center;
+    }
+    .sidebar span {
+      margin-left: 10px;
+      font-size: 15px;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+    .sidebar.collapsed span {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toggle-btn {
+      margin-top: auto;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: white;
+      font-size: 20px;
+    }
+
+    /* Conteúdo principal */
+    .main {
+      flex: 1;
+      background-color: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ações do topo */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .top-actions .search-box {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #f0f0f0;
+      width: 50%;
+      height: 100%;
+    }
+    .top-actions .btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background-color: #f0f0f0;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      font-weight: bold;
+    }
+    .top-actions .btn i {
+      font-size: 16px;
+    }
+
+    /* Tabela */
+    .table-container {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .table-container table {
+      width: 100%;
+      border-spacing: 0 10px;
+    }
+    .table-container th {
+      text-align: left;
+      font-weight: bold;
+      padding-bottom: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .table-container td {
+      background-color: #e0e0e0;
+      padding: 10px;
+      border-radius: 20px;
+    }
+    .status {
+      color: white;
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-align: center;
+      display: inline-block;
+    }
+    .status.pendente {
+      background-color: goldenrod;
+    }
+    .status.paga {
+      background-color: green;
+    }
+    .status.atrasada {
+      background-color: red;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed; 
+      z-index: 1000;   
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 500px;
+    }
+    .modal-content h2 {
+      margin-bottom: 15px;
+    }
+    .modal-content label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+    .modal-content input, 
+    .modal-content select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    .modal-buttons button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .modal-buttons .save-btn {
+      background-color: #3377c0;
+      color: white;
+    }
+    .modal-buttons .cancel-btn {
+      background-color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="left">
+      <img src="img/GE-BRANCO.png" alt="Logo GE">
+      <strong>Essential Account - Gestão de Faturas</strong>
+    </div>
+    <div class="right">
+      <span>Danilo N.</span>
+      <img src="img/m011t0447_b_social_sign_18sep22.jpg" alt="Perfil">
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Sidebar com toggle -->
+    <div id="sidebar" class="sidebar expanded">
+      <div class="toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </div>
+      <ul>
+        <li onclick="navigateTo('home.html')"><i class="fas fa-home"></i><span>Home</span></li>
+        <li onclick="navigateTo('faturas.html')"><i class="fas fa-file-invoice-dollar"></i><span>Faturas</span></li>
+        <li onclick="navigateTo('historico.html')"><i class="fas fa-history"></i><span>Histórico</span></li>
+        <li onclick="navigateTo('usuarios.html')"><i class="fas fa-users"></i><span>Usuários</span></li>
+        <li onclick="navigateTo('configuracoes.html')"><i class="fas fa-cogs"></i><span>Configurações</span></li>
+      </ul>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="main">
+      <div class="top-actions">
+        <input type="text" class="search-box" placeholder="Buscar fatura...">
+        <button class="btn" onclick="openModal()"><i class="fas fa-plus"></i> Nova fatura</button>
+        <button class="btn"><i class="fas fa-calendar-alt"></i></button>
+        <button class="btn"><i class="fas fa-list"></i></button>
+      </div>
+
+      <div class="table-container">
+        <table id="faturaTable">
+          <thead>
+            <tr>
+              <th>Faturas</th>
+              <th>Data de criação</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2>Nova Fatura</h2>
+      <label>Nome da Fatura</label>
+      <input type="text" id="nomeFatura">
+
+      <label>Código Unidade Consumidora</label>
+      <input type="text" id="cdUnidadeConsumidora">
+
+      <label>Número da Fatura</label>
+      <input type="text" id="nfFatura">
+
+      <label>Data de Vencimento</label>
+      <input type="date" id="dtVencimento">
+
+        <label>Código de Barras</label>
+      <input type="text" id="cdBarras">
+
+      <label>Status</label>
+      <select id="statusFatura">
+        <option value="pendente">Pendente</option>
+        <option value="paga">Paga</option>
+        <option value="atrasada">Atrasada</option>
+      </select>
+
+      <label>Anexar Nota fiscal</label>
+      <input type="file" id="arquivoNotaFiscal" accept="application/pdf">
+
+
+      <label>Anexar PDF</label>
+      <input type="file" id="arquivoFatura" accept="application/pdf">
+
+      <div class="modal-buttons">
+        <button class="cancel-btn" onclick="closeModal()">Cancelar</button>
+        <button class="save-btn" onclick="adicionarFatura()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modal');
+    const tabela = document.getElementById('faturaTable').querySelector('tbody');
+
+    function openModal() {
+      modal.style.display = 'flex';
+    }
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+    function adicionarFatura() {
+      const nome = document.getElementById('nomeFatura').value;
+      const status = document.getElementById('statusFatura').value;
+      const arquivo = document.getElementById('arquivoFatura').files[0];
+      const data = new Date();
+      const dataFormatada = data.toLocaleDateString('pt-BR') + ' ' + data.toLocaleTimeString('pt-BR').slice(0,5);
+
+      if (!nome) {
+        alert('Preencha o nome da fatura!');
+        return;
+      }
+
+      const novaLinha = document.createElement('tr');
+      novaLinha.innerHTML = `
+        <td>${nome} ${arquivo ? "(PDF anexado)" : ""}</td>
+        <td>${dataFormatada}</td>
+        <td><span class="status ${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td>
+      `;
+      tabela.appendChild(novaLinha);
+      closeModal();
+    }
+
+    // Sidebar JS
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("expanded");
+      sidebar.classList.toggle("collapsed");
+    }
+    function navigateTo(page) {
+      window.location.href = page;
+    }
+  </script>
+</body>
+</html>

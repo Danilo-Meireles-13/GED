@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Essential Account - Gestão de Faturas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      height: 60px;
+      background-color: #3377c0;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .navbar .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar .left img {
+      height: 40px;
+    }
+    .navbar .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar .right img {
+      height: 40px;
+      border-radius: 50%;
+    }
+
+    /* Layout principal */
+    .container {
+      display: flex;
+      flex: 1;
+    }
+
+    /* Sidebar replicada */
+    .sidebar {
+      background-color: #3377c0;
+      color: white;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+    .sidebar.expanded {
+      width: 200px;
+    }
+    .sidebar.collapsed {
+      width: 60px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 10px;
+    }
+    .sidebar li {
+      display: flex;
+      align-items: center;
+      padding: 12px 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .sidebar li:hover {
+      background-color: #285f9c;
+    }
+    .sidebar i {
+      width: 24px;
+      font-size: 18px;
+      text-align: center;
+    }
+    .sidebar span {
+      margin-left: 10px;
+      font-size: 15px;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+    .sidebar.collapsed span {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toggle-btn {
+      margin-top: auto;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: white;
+      font-size: 20px;
+    }
+
+    /* Conteúdo principal */
+    .main {
+      flex: 1;
+      background-color: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ações do topo */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .top-actions .search-box {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #f0f0f0;
+      width: 50%;
+      height: 100%;
+    }
+    .top-actions .btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background-color: #f0f0f0;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      font-weight: bold;
+    }
+    .top-actions .btn i {
+      font-size: 16px;
+    }
+
+  
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="left">
+      <img src="img/GE-BRANCO.png" alt="Logo GE">
+      <strong>Essential Account - Gestão de Faturas</strong>
+    </div>
+    <div class="right">
+      <span>Danilo N.</span>
+      <img src="img/m011t0447_b_social_sign_18sep22.jpg" alt="Perfil">
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Sidebar com toggle -->
+    <div id="sidebar" class="sidebar expanded">
+      <div class="toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </div>
+      <ul>
+        <li onclick="navigateTo('home.html')"><i class="fas fa-home"></i><span>Home</span></li>
+        <li onclick="navigateTo('faturas.html')"><i class="fas fa-file-invoice-dollar"></i><span>Faturas</span></li>
+        <li onclick="navigateTo('historico.html')"><i class="fas fa-history"></i><span>Histórico</span></li>
+        <li onclick="navigateTo('usuarios.html')"><i class="fas fa-users"></i><span>Usuários</span></li>
+        <li onclick="navigateTo('configuracoes.html')"><i class="fas fa-cogs"></i><span>Configurações</span></li>
+      </ul>
+    </div>
+
+  <script>
+    // Sidebar JS
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("expanded");
+      sidebar.classList.toggle("collapsed");
+    }
+    function navigateTo(page) {
+      window.location.href = page;
+    }
+  </script>
+</body>
+</html>

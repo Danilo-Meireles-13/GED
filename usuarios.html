@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-br" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Usuários - Essential Account</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .navbar {
+      height: 60px;
+      background-color: #3377c0;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .navbar .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar .left img {
+      height: 40px;
+    }
+
+    .navbar .right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .navbar .right .circle {
+      background: white;
+      color: black;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      text-align: center;
+      padding: 5px;
+    }
+
+    .container {
+      display: flex;
+      flex: 1;
+    }
+
+    .sidebar {
+      background-color: #3377c0;
+      color: white;
+      transition: width 0.3s ease;
+      overflow: hidden;
+    }
+
+    .sidebar.expanded {
+      width: 200px;
+    }
+
+    .sidebar.collapsed {
+      width: 60px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 10px;
+    }
+
+    .sidebar li {
+      display: flex;
+      align-items: center;
+      padding: 12px 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .sidebar li:hover {
+      background-color: #285f9c;
+    }
+
+    .sidebar i {
+      width: 24px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .sidebar span {
+      margin-left: 10px;
+      font-size: 15px;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar.collapsed span {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-btn {
+      margin-top: auto;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      color: white;
+      font-size: 20px;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      background-color: #fff;
+    }
+
+    .main h1 {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .button-row a {
+      text-decoration: none;
+      padding: 10px 15px;
+      background-color: #3377c0;
+      color: white;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .button-row a:hover {
+      background-color: #285f9c;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal > div {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 500px;  /* Aumentado de 350px para 500px */
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal h2 {
+      margin-bottom: 15px;
+    }
+
+    .modal label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .modal input[type="text"],
+    .modal input[type="date"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .modal input[type="checkbox"] {
+      margin-right: 5px;
+    }
+
+    .modal .buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .modal button.cancel {
+      background: #ccc;
+      color: #000;
+    }
+
+    .modal button.cancel:hover {
+      background: #bbb;
+    }
+
+    .modal button.submit {
+      background: #3377c0;
+      color: white;
+    }
+
+    .modal button.submit:hover {
+      background: #285f9c;
+    }
+
+    /* Listagem no modal de gerenciamento */
+    #manageUsersList {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+
+    #manageUsersList table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    #manageUsersList th,
+    #manageUsersList td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    #manageUsersList th {
+      background-color: #f0f0f0;
+    }
+
+    .btnEdit,
+    .btnDelete {
+      padding: 5px 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      color: white;
+    }
+
+    .btnEdit {
+      background-color: #3377c0;
+      margin-right: 5px;
+    }
+
+    .btnEdit:hover {
+      background-color: #285f9c;
+    }
+
+    .btnDelete {
+      background-color: #c0392b;
+    }
+
+    .btnDelete:hover {
+      background-color: #922b21;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="left">
+      <img src="img/GE-BRANCO.png" alt="Logo GE" />
+      <strong>Essential Account - Gestão de Faturas</strong>
+    </div>
+    <div class="right">
+      <div>
+        Danilo N.<br />Supervisor
+      </div>
+      <div class="circle">G</div>
+    </div>
+  </div>
+  <div class="container">
+    <div id="sidebar" class="sidebar expanded">
+        <div class="toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </div>
+      <ul>
+        <li onclick="location.href='home.html'">
+          <i class="fas fa-home"></i><span>Home</span>
+        </li>
+        <li onclick="location.href='faturas.html'">
+          <i class="fas fa-file-invoice-dollar"></i><span>Faturas</span>
+        </li>
+        <li onclick="location.href='historico.html'">
+          <i class="fas fa-history"></i><span>Histórico</span>
+        </li>
+        <li onclick="location.href='usuarios.html'">
+          <i class="fas fa-users"></i><span>Usuários</span>
+        </li>
+        <li onclick="location.href='configuracoes.html'">
+          <i class="fas fa-cogs"></i><span>Configurações</span>
+        </li>
+      </ul>
+    </div>
+    <div class="main">
+      <h1>Usuários</h1>
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Cargo</th>
+            <th>Admissão</th>
+            <th>Permissões</th>
+          </tr>
+        </thead>
+        <tbody>
+         
+        </tbody>
+      </table>
+      <div class="button-row">
+        <a id="btnOpenAddUser" href="javascript:void(0)">
+          <i class="fas fa-plus"></i> Usuários
+        </a>
+        <a id="btnOpenManageUsers" href="javascript:void(0)">
+          <i class="fas fa-pen"></i> Editar Usuários
+        </a>
+      </div>
+
+      <!-- Modal Adicionar Usuário -->
+      <div id="addUserModal" class="modal">
+        <div>
+          <h2>Adicionar Usuário</h2>
+          <form id="addUserFormModal">
+            <label for="nome">Nome:</label>
+            <input type="text" id="nome" required />
+
+            <label for="cargo">Cargo:</label>
+            <input type="text" id="cargo" required />
+
+            <label for="admissao">Data de Admissão:</label>
+            <input type="date" id="admissao" required />
+
+            <label>Permissões:</label>
+            <label><input type="checkbox" id="permVisualizar" /> Visualizar</label><br />
+            <label><input type="checkbox" id="permEditar" /> Editar</label>
+
+            <div class="buttons">
+              <button type="button" class="cancel" id="cancelAddUser">Cancelar</button>
+              <button type="submit" class="submit">Adicionar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Gerenciar Usuários (editar/remover) -->
+      <div id="manageUsersModal" class="modal">
+        <div>
+          <h2>Gerenciar Usuários</h2>
+          <div id="manageUsersList"></div>
+          <div class="buttons" style="margin-top:15px;">
+            <button type="button" class="cancel" id="cancelManageUsers">Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Editar Usuário -->
+      <div id="editUserModal" class="modal">
+        <div>
+          <h2>Editar Usuário</h2>
+          <form id="editUserFormModal">
+            <label for="editNome">Nome:</label>
+            <input type="text" id="editNome" required />
+
+            <label for="editCargo">Cargo:</label>
+            <input type="text" id="editCargo" required />
+
+            <label for="editAdmissao">Data de Admissão:</label>
+            <input type="date" id="editAdmissao" required />
+
+            <label>Permissões:</label>
+            <label><input type="checkbox" id="editPermVisualizar" /> Visualizar</label><br />
+            <label><input type="checkbox" id="editPermEditar" /> Editar</label>
+
+            <div class="buttons">
+              <button type="button" class="cancel" id="cancelEditUser">Cancelar</button>
+              <button type="submit" class="submit">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('expanded');
+      sidebar.classList.toggle('collapsed');
+    }
+
+    // Referências principais
+    const usersTable = document.getElementById('usersTable');
+    const tbody = usersTable.querySelector('tbody');
+
+    // --- Modal Adicionar Usuário ---
+    const addUserModal = document.getElementById('addUserModal');
+    const btnOpenAddUser = document.getElementById('btnOpenAddUser');
+    const cancelAddUserBtn = document.getElementById('cancelAddUser');
+    const addUserFormModal = document.getElementById('addUserFormModal');
+
+    btnOpenAddUser.addEventListener('click', () => {
+      addUserModal.classList.add('active');
+    });
+
+    cancelAddUserBtn.addEventListener('click', () => {
+      addUserModal.classList.remove('active');
+      addUserFormModal.reset();
+    });
+
+    addUserModal.addEventListener('click', (e) => {
+      if (e.target === addUserModal) {
+        addUserModal.classList.remove('active');
+        addUserFormModal.reset();
+      }
+    });
+
+    addUserFormModal.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const cargo = document.getElementById('cargo').value.trim();
+      const admissao = document.getElementById('admissao').value;
+      const visualizar = document.getElementById('permVisualizar').checked;
+      const editar = document.getElementById('permEditar').checked;
+
+      if (!nome || !cargo || !admissao) {
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return;
+      }
+
+      // Formata data para dd/mm/yyyy
+      const dataObj = new Date(admissao);
+      const dia = String(dataObj.getDate()).padStart(2, '0');
+      const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+      const ano = dataObj.getFullYear();
+      const dataFormatada = `${dia}/${mes}/${ano}`;
+
+      const tr = document.createElement('tr');
+      let permissoesHTML = '';
+      if (visualizar) permissoesHTML += '<i class="fas fa-eye"></i>';
+      if (visualizar && editar) permissoesHTML += ' / ';
+      if (editar) permissoesHTML += '<i class="fas fa-pen"></i>';
+
+      tr.innerHTML = `
+        <td>${nome}</td>
+        <td>${cargo}</td>
+        <td>${dataFormatada}</td>
+        <td>${permissoesHTML}</td>
+      `;
+
+      tbody.appendChild(tr);
+
+      alert('Usuário adicionado com sucesso!');
+
+      addUserModal.classList.remove('active');
+      addUserFormModal.reset();
+    });
+
+    // --- Modal Gerenciar Usuários ---
+    const manageUsersModal = document.getElementById('manageUsersModal');
+    const btnOpenManageUsers = document.getElementById('btnOpenManageUsers');
+    const cancelManageUsersBtn = document.getElementById('cancelManageUsers');
+    const manageUsersList = document.getElementById('manageUsersList');
+
+    btnOpenManageUsers.addEventListener('click', () => {
+      openManageUsersModal();
+    });
+
+    cancelManageUsersBtn.addEventListener('click', () => {
+      manageUsersModal.classList.remove('active');
+    });
+
+    manageUsersModal.addEventListener('click', (e) => {
+      if (e.target === manageUsersModal) {
+        manageUsersModal.classList.remove('active');
+      }
+    });
+
+    function openManageUsersModal() {
+      manageUsersList.innerHTML = ''; // limpa antes
+
+      // Montar uma tabela com todos usuários da tabela principal, com botões editar e remover
+      const rows = [...tbody.rows];
+      if (rows.length === 0) {
+        manageUsersList.innerHTML = '<p>Não há usuários cadastrados.</p>';
+        manageUsersModal.classList.add('active');
+        return;
+      }
+
+      let html = `<table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Cargo</th>
+            <th>Admissão</th>
+            <th>Permissões</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+      rows.forEach((row, index) => {
+        const nome = row.cells[0].textContent;
+        const cargo = row.cells[1].textContent;
+        const admissao = row.cells[2].textContent;
+        const permissoes = row.cells[3].innerHTML;
+
+        html += `<tr data-index="${index}">
+          <td>${nome}</td>
+          <td>${cargo}</td>
+          <td>${admissao}</td>
+          <td>${permissoes}</td>
+          <td>
+            <button class="btnEdit" data-index="${index}">Editar</button>
+            <button class="btnDelete" data-index="${index}">Remover</button>
+          </td>
+        </tr>`;
+      });
+
+      html += '</tbody></table>';
+
+      manageUsersList.innerHTML = html;
+      manageUsersModal.classList.add('active');
+
+      // Adiciona listeners para os botões agora que eles foram criados
+      document.querySelectorAll('.btnEdit').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.index, 10);
+          openEditUserModal(idx);
+        });
+      });
+
+      document.querySelectorAll('.btnDelete').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.index, 10);
+          const confirmDel = confirm('Tem certeza que deseja remover este usuário?');
+          if (confirmDel) {
+            tbody.deleteRow(idx);
+            alert('Usuário removido com sucesso.');
+            openManageUsersModal(); // Atualiza a lista no modal
+          }
+        });
+      });
+    }
+
+    // --- Modal Editar Usuário ---
+    const editUserModal = document.getElementById('editUserModal');
+    const editUserFormModal = document.getElementById('editUserFormModal');
+    const cancelEditUserBtn = document.getElementById('cancelEditUser');
+
+    let editingUserIndex = null;
+
+    cancelEditUserBtn.addEventListener('click', () => {
+      editUserModal.classList.remove('active');
+      editUserFormModal.reset();
+    });
+
+    editUserModal.addEventListener('click', (e) => {
+      if (e.target === editUserModal) {
+        editUserModal.classList.remove('active');
+        editUserFormModal.reset();
+      }
+    });
+
+    function openEditUserModal(index) {
+      editingUserIndex = index;
+      const row = tbody.rows[index];
+      if (!row) return;
+
+      // Pega valores da linha
+      const nome = row.cells[0].textContent;
+      const cargo = row.cells[1].textContent;
+      const admissao = row.cells[2].textContent;
+      const permissoesHTML = row.cells[3].innerHTML;
+
+      // Preenche o form de edição
+      document.getElementById('editNome').value = nome;
+      document.getElementById('editCargo').value = cargo;
+
+      // Converte dd/mm/yyyy para yyyy-mm-dd para input date
+      const [dia, mes, ano] = admissao.split('/');
+      document.getElementById('editAdmissao').value = `${ano}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+
+      document.getElementById('editPermVisualizar').checked = permissoesHTML.includes('fa-eye');
+      document.getElementById('editPermEditar').checked = permissoesHTML.includes('fa-pen');
+
+      editUserModal.classList.add('active');
+      manageUsersModal.classList.remove('active');
+    }
+
+    editUserFormModal.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (editingUserIndex === null) return;
+
+      const nome = document.getElementById('editNome').value.trim();
+      const cargo = document.getElementById('editCargo').value.trim();
+      const admissao = document.getElementById('editAdmissao').value;
+      const visualizar = document.getElementById('editPermVisualizar').checked;
+      const editar = document.getElementById('editPermEditar').checked;
+
+      if (!nome || !cargo || !admissao) {
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return;
+      }
+
+      // Formata data para dd/mm/yyyy
+      const dataObj = new Date(admissao);
+      const dia = String(dataObj.getDate()).padStart(2, '0');
+      const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+      const ano = dataObj.getFullYear();
+      const dataFormatada = `${dia}/${mes}/${ano}`;
+
+      let permissoesHTML = '';
+      if (visualizar) permissoesHTML += '<i class="fas fa-eye"></i>';
+      if (visualizar && editar) permissoesHTML += ' / ';
+      if (editar) permissoesHTML += '<i class="fas fa-pen"></i>';
+
+      // Atualiza linha da tabela principal
+      const row = tbody.rows[editingUserIndex];
+      row.cells[0].textContent = nome;
+      row.cells[1].textContent = cargo;
+      row.cells[2].textContent = dataFormatada;
+      row.cells[3].innerHTML = permissoesHTML;
+
+      alert('Usuário atualizado com sucesso!');
+
+      editUserModal.classList.remove('active');
+      editUserFormModal.reset();
+    });
+  </script>
+</body>
+</html>
